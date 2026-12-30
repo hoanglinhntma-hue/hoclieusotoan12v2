@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sách điện tử Toán 12 — Chương I</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header {
+      height: 50px; background: #1e3a8a; color: #fff;
+      display: flex; align-items: center; gap: 8px; padding: 0 12px;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 15px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header button {
+      background: rgba(255,255,255,.16); color: #fff; border: 0;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    header button:hover { background: rgba(255,255,255,.28); }
+    .wrap { flex: 1; display: flex; position: relative; overflow: hidden; }
+    nav {
+      width: 260px; background: #f8fafc; border-right: 1px solid #e2e8f0;
+      overflow-y: auto; padding: 10px; flex-shrink: 0; transition: transform .2s ease;
+    }
+    nav button {
+      width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px;
+      border: 1px solid transparent; border-radius: 8px; background: #fff;
+      cursor: pointer; font-size: 14px; color: #1e293b;
+    }
+    nav button.active { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+    iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+    @media (max-width: 768px) {
+      nav { position: absolute; z-index: 20; top: 0; bottom: 0; left: 0; box-shadow: 4px 0 18px rgba(0,0,0,.15); }
+      nav.hide { transform: translateX(-100%); }
+    }
+    
+    nav.hide { display: none; }
+  </style>
+
+ </head>
+<body>
+  <header>
+    <button id="btnMenu">☰ Mục lục</button>
+    <h1 id="bookTitle">Toán 12 — Chương I</h1>
+    <button id="btnPrev">← Trước</button>
+    <button id="btnNext">Sau →</button>
+  </header>
+
+  <div class="wrap">
+    <nav id="sidebar"></nav>
+    <iframe id="viewer" allow="autoplay; clipboard-write"></iframe>
+  </div>
+
+  <script>
+    const LESSONS = [
+  { title: "Bài 1: Tính đơn điệu và cực trị", file: "bai_1/index.html" },
+  { title: "Bài 2: Giá trị lớn nhất và nhỏ nhất", file: "bai_2/index.html" },
+  { title: "Bài 3: Đường tiệm cận của đồ thị", file: "bai_3/index.html" },
+  { title: "Bài 4: Khảo sát sự biến thiên và vẽ đồ thị", file: "bai_4/index.html" },
+  { title: "Bài 5: Ứng dụng đạo hàm thực tiễn", file: "bai_5/index.html" },
+  { title: "Bài tập cuối chương I", file: "on_tap_chuong_1/index.html" }
+];
+
+    const sidebar = document.getElementById("sidebar");
+    const viewer = document.getElementById("viewer");
+    const bookTitle = document.getElementById("bookTitle");
+    let current = 0;
+
+    function openLesson(i) {
+      current = Math.max(0, Math.min(LESSONS.length - 1, i));
+      // Dừng giọng đọc bài cũ nếu có trước khi đổi trang
+      try { viewer.contentWindow?.speechSynthesis?.cancel(); } catch (e) {}
+      viewer.src = "./" + LESSONS[current].file;
+      bookTitle.textContent = LESSONS[current].title;
+      [...sidebar.children].forEach((btn, idx) => btn.classList.toggle("active", idx === current));
+      document.getElementById("btnPrev").disabled = current === 0;
+      document.getElementById("btnNext").disabled = current === LESSONS.length - 1;
+      if (window.innerWidth <= 768) sidebar.classList.add("hide");
+      location.hash = "bai=" + (current + 1);
+    }
+
+    LESSONS.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = item.title;
+      btn.onclick = () => openLesson(idx);
+      sidebar.appendChild(btn);
+    });
+
+    document.getElementById("btnMenu").onclick = () => sidebar.classList.toggle("hide");
+    document.getElementById("btnPrev").onclick = () => openLesson(current - 1);
+    document.getElementById("btnNext").onclick = () => openLesson(current + 1);
+
+    const m = location.hash.match(/bai=(\d+)/);
+    openLesson(m ? parseInt(m[1], 10) - 1 : 0);
+  </script>
+</body>
+</html>
